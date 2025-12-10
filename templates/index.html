@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+</head>
+<body style="font-family: 'Segoe UI', Arial, sans-serif; margin:0; padding:20px;">
+
+    <!-- Header -->
+    <h1 style="text-align:center; color:#222; margin-bottom:10px;">Welcome, {{ request.user.username }}</h1>
+    <div style="text-align:center; margin-bottom:20px;">
+        <a href="{% url 'logout' %}" 
+           style="background:#dc3545; color:#fff; padding:8px 15px; border-radius:6px; text-decoration:none; font-size:14px;">
+           Logout
+        </a>
+    </div>
+    <hr style="border:none; border-top:1px solid #ddd; margin:20px 0;">
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <p style="text-align:center; font-size:14px; margin:5px 0; 
+                      color:{% if message.tags == 'error' %}#dc3545{% else %}#28a745{% endif %};">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Add Post Button -->
+    <div style="text-align:center; margin-bottom:25px;">
+        <a href="{% url 'add-post' %}" 
+           style="background:#007bff; color:#fff; padding:10px 20px; border-radius:6px; text-decoration:none; font-weight:500;">
+           ➕ Add New Post
+        </a>
+    </div>
+
+    <!-- Posts -->
+    <div class="posts" style="max-width:700px; margin:0 auto;">
+        {% for post in posts %}
+            <div class="post" 
+                 style="background:#fff; border:1px solid #ddd; border-radius:10px; padding:20px; margin-bottom:25px; 
+                        box-shadow:0 4px 8px rgba(0,0,0,0.05);">
+
+                <!-- Author -->
+                <h3 style="margin:0; font-size:18px; color:#007bff;">{{ post.author.username }}</h3>
+                <p style="margin:10px 0; font-size:15px; color:#555;">{{ post.name }}</p>
+
+                <!-- Image -->
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="{{ post.name }}" 
+                         style="width:100%; max-height:400px; object-fit:cover; border-radius:8px; margin:10px 0;">
+                {% endif %}
+
+                <!-- Likes -->
+                <p style="font-size:14px; color:#666; margin:10px 0;">❤️ Likes: {{ post.like_count }}</p>
+                <form method="POST" action="{% url 'like-post' post.id %}" style="margin-bottom:15px;">
+                    {% csrf_token %}
+                    <button type="submit" 
+                            style="padding:8px 15px; background:{% if post.liked_by_user %}#dc3545{% else %}#28a745{% endif %}; 
+                                   color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px;">
+                        {% if post.liked_by_user %}
+                            Unlike
+                        {% else %}
+                            Like
+                        {% endif %}
+                    </button>
+                </form>
+
+                <!-- Last Comment -->
+                <div class="last-comment" 
+                     style="background:#f9f9f9; padding:12px; border-radius:6px; margin-bottom:15px;">
+                    <h4 style="margin:0 0 10px; font-size:14px; color:#444;">💬 Last Comment:</h4>
+                    {% if post.last_comment %}
+                        <p style="margin:0; font-size:13px; color:#555;">
+                            <strong style="color:#333;">{{ post.last_comment.commented_by.username }}:</strong> 
+                            {{ post.last_comment.text }}
+                        </p>
+                    {% else %}
+                        <p style="margin:0; font-size:13px; color:#999;">No comments yet</p>
+                    {% endif %}
+                </div>
+                                <div class="comments-section" style="margin-top:15px; background:#f9f9f9; padding:10px; border-radius:5px;">
+                    <h4 style="margin:0 0 10px; font-size:14px; color:#444; cursor:pointer;" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display == 'block' ? 'none' : 'block';">
+                        Comments ({{ post.all_comments.count }})
+                    </h4>
+                    <div class="all-comments" style="display:none; margin-top:10px;">
+                        {% if post.all_comments %}
+                            {% for comment in post.all_comments %}
+                                <p style="margin:0 0 5px; font-size:13px; color:#555;">
+                                    <strong style="color:#333;">{{ comment.commented_by.username }}:</strong> {{ comment.text }}
+                                </p>
+                            {% endfor %}
+                        {% else %}
+                            <p style="margin:0; font-size:13px; color:#999;">No comments yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Add Comment -->
+                <div class="add-comment">
+                    <form method="POST" action="{% url 'add-comment' post.id %}" 
+                          style="display:flex; gap:10px; align-items:center;">
+                        {% csrf_token %}
+                        <input type="text" name="comment" placeholder="Add a comment" required 
+                               style="flex:1; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+                        <button type="submit" 
+                                style="padding:8px 15px; background:#007bff; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px;">
+                            Comment
+                        </button>
+                    </form>
+                </div>
+                <div class="report-section" style="margin-top:15px;">
+                    <form method="POST" action="{% url 'report-post' post.id %}" 
+                        style="display:flex; gap:10px; align-items:center;">
+                        {% csrf_token %}
+                        <input type="text" name="reason" placeholder="Reason for report" required
+                            style="flex:1; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:14px;">
+                        <button type="submit" 
+                                style="padding:8px 15px; background:#dc3545; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px;">
+                            🚨 Report
+                        </button>
+                    </form>
+                    </div>
+
+            </div>
+        {% endfor %}
+    </div>
+
+</body>
+</html>

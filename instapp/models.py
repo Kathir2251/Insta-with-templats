@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
 from django.utils.text import slugify
+import uuid
+from django.utils import timezone
 
 
 class BaseModel(models.Model):
@@ -125,9 +127,18 @@ class Like(BaseModel):
         super().save(*args, **kwargs)
 
 
- 
+class PasswordReset(models.Model):
+    user = models.ForeignKey(Profile, on_delete=models.CASCADE, related_name="password_resets")
+    reset_id = models.UUIDField(default=uuid.uuid4, unique=True)
+    created_when = models.DateTimeField(auto_now_add=True)
 
+    def is_expired(self):
+        """Check if the reset link is older than 10 minutes"""
+        from django.utils import timezone
+        return timezone.now() > self.created_when + timezone.timedelta(minutes=10)
 
+    def __str__(self):
+        return f"Password reset for {self.user.username}"
 
 
 

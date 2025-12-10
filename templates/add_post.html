@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Post</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <div class="center">
+        <h1>Add New Post</h1>
+
+        {% if messages %}
+            {% for message in messages %}
+                {% if message.tags == 'error' %}
+                    <center><h4 style="color: firebrick;">{{ message }}</h4></center>
+                {% else %}
+                    <center><h4 style="color: dodgerblue;">{{ message }}</h4></center>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="txt_field">
+                <input type="text" name="caption" required>
+                <span></span>
+                <label>Caption</label>
+            </div>
+
+            <div class="txt_field">
+                <input type="file" name="image" required>
+                <span></span>
+                <label>Upload Image</label>
+            </div>
+
+            <input type="submit" value="Add Post">
